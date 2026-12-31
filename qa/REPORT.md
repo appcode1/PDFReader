@@ -824,3 +824,169 @@ Static printed PDFs are raster images (text not selectable/searchable); this is
 the expected trade-off for a flattened, field-free static copy. Manual Windows
 Save As dialog/Acrobat Reader/Narrator/200% zoom verification remains
 **NOT VERIFIED** as above.
+
+## Smooth-scroll A14 - final QA (frozen build, port 4173)
+
+QA worker task `task_711c22f07d53`, worker dispatch `ctx_8b300f5fa157`.
+Only files under `qa/` were written (`qa/tests/16-smooth-scroll.spec.js`,
+this report and `qa/evidence/smooth-scroll-4173/`); `src/`, `docs/`, package
+files and `dist/` were only read and hashed - no rebuild, no source change.
+
+### Build under test and manifest verification
+
+- Commit under test: **`2ebc36f`** "Add Acrobat-style wheel/trackpad page
+  navigation (spec A14)" (John-dev touched only `src/main.js` and
+  `src/styles.css`; David-dev engine audit closed with no `src/pdf.js` change).
+- Workspace dist: **55 files, 4,603,493 bytes**, byte-identical before and
+  after every run (the two 55-line manifests are equal; `Compare-Object`
+  reported no differences).
+- Served URL: **`http://127.0.0.1:4173/`** (the coordinator's preview). The
+  old 4183 preview was ignored; 4399/4400/4413/4463/5199 were not used.
+- Full served-manifest comparison: every one of the 55 dist files was fetched
+  over HTTP and SHA-256-compared with the local dist manifest using
+  `qa/scripts/verify-served-manifest.mjs` **before and after all runs**:
+  - `evidence/smooth-scroll-4173/manifest-before.txt`: `files=55 ok=55 bad=0`
+  - `evidence/smooth-scroll-4173/manifest-after.txt`: `files=55 ok=55 bad=0`
+  - 55 entries compared, 55 matched, 0 mismatches, 0 errors, both times.
+- Local dist cross-check with PowerShell `Get-FileHash` over the dist tree:
+  54 of 55 files hashed directly; `dist/assets/LICENSE_LIBERATION-BDAqusgQ.`
+  (trailing-dot filename) is rejected by Windows path normalization, so it was
+  hashed with `node scripts/hash-dir.mjs` ("trailing dots safe"). The complete
+  55-entry manifest is identical before and after
+  (`dist-manifest-before.txt` / `dist-manifest-after.txt`).
+- The three key assets: expected = served before = served after = local before
+  = local after, **12/12 MATCH** (`evidence/smooth-scroll-4173/key-asset-hashes.txt`):
+
+  | File | SHA-256 |
+  | --- | --- |
+  | `dist/index.html` | `3ad2669397c01c1b467bef0428f1783ce153794f2f5f6af6a68c734f35f409dd` |
+  | `dist/assets/index-DF4temgV.js` | `d38468dc58a5fba6433960100b459e8f874ba149580e47564b648f1081ac7875` |
+  | `dist/assets/index-BazepUFh.css` | `bd683a3a6b09f367fa3ab86de443c59c113a78a930f944e68a79741c2bf7dfe2` |
+
+### New spec: `qa/tests/16-smooth-scroll.spec.js` (7 tests)
+
+Covers `docs/spec.md` A14 including the momentum and reversal addendum. All
+assertions are on behaviour (page-number input value, `of <n>` total, the
+single current-page surface, the painted canvas, the `#dirtyBadge`, the
+computed page animation), never on animation frames.
+
+Determinism (no fixed sleeps, no flaky timing):
+
+- One deliberate gesture is a single `mouse.wheel` of 120 normalised units
+  (deltaMode 0) over `#viewerRegion`, picked at a point that is not over a
+  self-scrolling control; `src/main.js` needs 40 units for a turn
+  (`WHEEL_TURN_THRESHOLD`).
+- Every helper waits the app's 150 ms wheel-silence gap
+  (`WHEEL_GESTURE_GAP_MS`) using the in-page `performance.now()` clock
+  measured from the dispatch itself, so the next gesture always starts with
+  `lockDir`/`prevLockDir` released; no-op checks additionally cover the 60 ms
+  `WHEEL_FLUSH_DELAY_MS` flush window plus a render margin (about 710 ms
+  observed window) before asserting the page did not move.
+- Page changes are awaited through the page-number input, which `goToPage()`
+  updates only after its awaited render, plus `expectSinglePageSurface()`
+  (exactly one canvas and one annotation layer) and `waitForCanvasRendered()`.
+- Every value written to the page-number input is recorded by hooking
+  `HTMLInputElement.prototype.value` for that element (consecutive identical
+  writes collapsed, since `goToPage()` and `syncControls()` both write), so
+  "exactly one page per gesture / no skipped or stuck pages" is asserted from
+  the exact value sequence.
+- Momentum bursts and immediate reversals are dispatched as synthetic
+  `WheelEvent`s inside one page task: the gap between two CDP round trips is
+  not guaranteed to stay below the 150 ms gesture gap, so it cannot express
+  "immediately" deterministically. Deliberate gestures use the real
+  `mouse.wheel` input path.
+
+### Exact commands (from `E:\AI-playground\PDFReader\qa`, PowerShell)
+
+1. The new spec, serial:
+
+   ```powershell
+   $env:APP_URL='http://127.0.0.1:4173/'; npx playwright test --config tests/playwright.config.js --workers=1 --reporter=list tests/16-smooth-scroll.spec.js
+   ```
+
+   Output: `Running 7 tests using 1 worker` ... **`7 passed (16.5s)`**;
+   **0 failed, 0 skipped**. Log: `evidence/smooth-scroll-4173/smooth-scroll-spec.txt`.
+
+2. Complete suite, serial:
+
+   ```powershell
+   $env:APP_URL='http://127.0.0.1:4173/'; npx playwright test --config tests/playwright.config.js --workers=1 --reporter=list
+   ```
+
+   Output: `Running 59 tests using 1 worker` ... **`59 passed (1.6m)`**;
+   **0 failed, 0 skipped** (52 existing tests + the 7 new ones). Log:
+   `evidence/smooth-scroll-4173/complete-suite.txt`.
+
+3. Collection check:
+
+   ```powershell
+   $env:APP_URL='http://127.0.0.1:4173/'; npx playwright test --config tests/playwright.config.js --list
+   ```
+
+   Output: `Total: 59 tests in 16 files`. Log:
+   `evidence/smooth-scroll-4173/test-list.txt`.
+
+4. Manifest verification (before all runs and again after all runs):
+
+   ```powershell
+   node scripts/hash-dir.mjs ../dist > evidence\smooth-scroll-4173\dist-manifest-before.txt
+   node scripts\verify-served-manifest.mjs http://127.0.0.1:4173/ evidence\smooth-scroll-4173\manifest-sha.txt evidence\smooth-scroll-4173\manifest-before.txt
+   # after all runs:
+   node scripts/hash-dir.mjs ../dist > evidence\smooth-scroll-4173\dist-manifest-after.txt
+   node scripts\verify-served-manifest.mjs http://127.0.0.1:4173/ evidence\smooth-scroll-4173\manifest-sha.txt evidence\smooth-scroll-4173\manifest-after.txt
+   ```
+
+   Output (both times): `files=55 ok=55 bad=0`.
+
+The raw logs include only Node's harmless `NO_COLOR`/`FORCE_COLOR` warning on
+stderr; it is not a test failure.
+
+### Per-case results (7/7 passed; failures: none; durations from the complete-suite run)
+
+| # | A14 case | Result and what was asserted |
+| --- | --- | --- |
+| 1 | Fit-to-window: one page per deliberate gesture, no-ops at both ends | **passed (3.1s)** - wheel-down advanced 1 to 2 to 3, further wheel-down at page 3 was a no-op, wheel-up stepped 3 to 2 to 1, wheel-up at page 1 was a no-op; recorded page-value sequence exactly `1,2,3,2,1`; after every turn the page-number input and `of 3` matched and exactly one canvas + annotation layer were visible |
+| 2 | Zoomed page taller than the viewer | **passed (2.2s)** - zoomed in until the page overflowed the viewer by at least 300 px (150% in this build: 1188 px page vs 839 px viewer, 417 px overflow, measured by the design probes); a mid-page wheel raised `scrollTop` without turning the page; scrolling reached the bottom edge with the page still 1; one edge gesture turned to page 2; a mid-page wheel-up only scrolled back up; one edge gesture at the top turned back to page 1; sequence `1,2,1` |
+| 3 | Edit preservation across a wheel round trip | **passed (1.1s)** - typed `Wheel A14` into Full name on page 1 and committed it, wheel-turn to page 2 and back; the value and the `#dirtyBadge` were still intact; sequence `1,2,1` |
+| 4 | Self-scrolling controls guard | **passed (4.2s)** - wheeling over the `Interests` list box, over the page-number input, and over the XFA `Family Name` multiline textarea (`samples/xfa_filled_unsigned.pdf`, 7 pages) never changed the page; the page-value sequence stayed `1` in all three cases; single-page surface held for AcroForm and XFA |
+| 5 | Reduced motion | **passed (995ms)** - `emulateMedia({ reducedMotion: 'reduce' })`, `matchMedia('(prefers-reduced-motion: reduce)')` reported true; wheel turned 1 to 2 and back to 1 with `.wheel-turn` present and `animation-name: none` on the page (no page-turn animation); sequence `1,2,1` |
+| 6 | Momentum tail after render | **passed (1.4s)** - one opening wheel plus a decaying 40 ms tail that kept firing until at least six events had fired with at least two of them after the page change had rendered; the final page stayed 2, no tail event ever displayed another page, and the recorded sequence was exactly `1,2` (no skipped pages from residual momentum) after the gesture gap and flush window expired |
+| 7 | Immediate direction reversal | **passed (2.2s)** - down-then-immediately-up in a single page task gave `1,2,1`; the reverse sequence (deliberate wheel-down to page 2, then up-then-immediately-down in one task) gave `1,2,1,2,1,2`; each reversal turned exactly one page back with no skipped or stuck pages and ended on the expected page |
+
+Totals: standalone spec **7 passed (16.5s)**; complete serial suite
+**59 passed (1.6m)**; **0 failures, 0 skips** in both.
+
+Failure during development (QA test only; no app, build or source change): the
+first draft of case 4 called `waitForCanvasRendered()` on the pure dynamic XFA
+page, whose `pdf-canvas` is intentionally blank (XFA content is drawn in the
+`.xfaLayer` HTML overlay), so the helper timed out after 20 s. It was replaced
+with `expectSingleXfaPageSurface()`, after which the spec passed 7/7 and the
+full suite 59/59. `smooth-scroll-spec.txt` is the passing re-run; the failing
+draft run was overwritten by it.
+
+### Manual status (NOT VERIFIED)
+
+- **Acrobat Reader: NOT VERIFIED.** No Acrobat Reader session was run for this
+  task; wheel navigation was verified only in the automated browser.
+- **Narrator: NOT VERIFIED.** No Windows Narrator session was run.
+- **200% browser zoom: NOT VERIFIED.** The automated in-app zoom test (case 2)
+  passed, but no manual 200% *browser*-zoom check was performed.
+
+### Evidence files (smooth-scroll-4173)
+
+All under `qa/evidence/smooth-scroll-4173/`:
+
+- `smooth-scroll-spec.txt` - raw log of the 7-test spec run (`7 passed (16.5s)`).
+- `complete-suite.txt` - raw log of the complete serial suite (`59 passed (1.6m)`).
+- `manifest-before.txt`, `manifest-after.txt` - all 55 served files fetched and
+  compared (`files=55 ok=55 bad=0` both times).
+- `dist-manifest-before.txt`, `dist-manifest-after.txt` - the local 55-file
+  dist manifest (identical before/after), `manifest-sha.txt` - the input used
+  by the served-manifest check.
+- `key-asset-hashes.txt` - expected vs served vs local comparison of the three
+  key assets (12/12 MATCH).
+- `test-list.txt` - collection (`Total: 59 tests in 16 files`).
+- `probe.mjs`, `probe-scroll.mjs`, `probe-scroll2.mjs`, `probe-fit.mjs` -
+  read-only design probes used to derive the gesture-gap, fit-overflow and
+  zoom-overflow measurements before writing the spec; they are not part of the
+  suite.
