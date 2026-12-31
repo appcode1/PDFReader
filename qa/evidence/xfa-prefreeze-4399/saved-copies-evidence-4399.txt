@@ -1,0 +1,161 @@
+﻿{
+  "unsigned": {
+    "savedPath": "E:\\AI-playground\\PDFReader\\qa\\evidence\\xfa-prefreeze-4399\\saved-copies\\xfa_filled_unsigned-filled.pdf",
+    "savedBytes": 2612527,
+    "savedSha256": "b867569d8fa6099fdf9497303eb0e26861edcf25f3a6be545455149b57b9241e",
+    "sourcePath": "E:\\AI-playground\\PDFReader\\qa\\fixtures\\samples\\xfa_filled_unsigned.pdf",
+    "sourceBytes": 2524897,
+    "sourceSha256": "69cc598eee241cc27527be01801828960ec34d10bd20a8b6e5ce9136e8fe2677",
+    "activeDatasets": {
+      "offsetStreamOffset": 2524967,
+      "offsetEncoding": "flate",
+      "offsetLength": 482657,
+      "catalogLength": 482657,
+      "catalogMatchesOffset": true,
+      "catalogError": null
+    },
+    "sourceDatasetsResolution": {
+      "offsetStreamOffset": 1954077,
+      "offsetEncoding": "raw",
+      "offsetLength": 481457,
+      "catalogLength": 481457,
+      "catalogMatchesOffset": true,
+      "catalogError": null
+    },
+    "templateUnchanged": true,
+    "changedNodes": [
+      {
+        "path": "/xfa:datasets[0]/xfa:data[1]/form1[0]/Part1[0]/SponsorDetails[1]/genDetails[1]/q2[1]/LangPref[0]",
+        "kind": "text",
+        "before": "01",
+        "after": "02"
+      },
+      {
+        "path": "/xfa:datasets[0]/xfa:data[1]/form1[0]/Part1[0]/SponsorDetails[1]/genDetails[1]/q4[3]/PAFamilyName[0]",
+        "kind": "text",
+        "before": "Euler",
+        "after": "TESTFAMILY"
+      },
+      {
+        "path": "/xfa:datasets[0]/xfa:data[1]/form1[0]/Part1[0]/SponsorDetails[1]/q7New[7]/UCI[0]",
+        "kind": "text",
+        "before": "123456789",
+        "after": "987654321"
+      },
+      {
+        "path": "/xfa:datasets[0]/xfa:data[1]/form1[0]/Part1[0]/SponsorDetails[1]/q8New[9]/c[1]/GivenName[1]",
+        "kind": "text",
+        "before": "Johanna Elisabeth Rosina ",
+        "after": "Johanna Elisabeth Rosina"
+      }
+    ],
+    "unchangedElements": 9718,
+    "beforeElements": 9733,
+    "afterElements": 9733,
+    "prefixBefore": {
+      "rawBytes": 474735,
+      "decodedSha256": "95b74035bf3efe1d9d30f79eb306a8d82372c09782d50038a968dd0deb42d9e7"
+    },
+    "prefixAfter": {
+      "rawBytes": 475931,
+      "rawByteIdentical": false,
+      "decodedIdentical": true,
+      "decodedSha256": "95b74035bf3efe1d9d30f79eb306a8d82372c09782d50038a968dd0deb42d9e7"
+    },
+    "suffixByteIdentical": true,
+    "lovFileDeepEqual": true,
+    "lovFileChildren": 1,
+    "otherLic04PresentAfter": true,
+    "otherLic04ChildrenAfter": 3,
+    "otherLic04JsonEqual": true,
+    "editsPresent": {
+      "PAFamilyName": true,
+      "UCI": true,
+      "LangPref02": true,
+      "oldValuesGone": true
+    },
+    "pdfjsEnableXfaReopen": {
+      "pageCount": 7,
+      "controlCount": 269,
+      "PAFamilyName": "TESTFAMILY",
+      "UCI": "987654321",
+      "LangPref": "02",
+      "sponsorDOBYear": "1707"
+    }
+  },
+  "hybrids": [
+    {
+      "label": "generated/xfa-hybrid.pdf",
+      "sourcePath": "E:\\AI-playground\\PDFReader\\qa\\fixtures\\generated\\xfa-hybrid.pdf",
+      "sourceSha256": "148b8f944ac158d99538fac979e949f92402874e0270cdd3882ce2a460b23ec6",
+      "savedPath": "E:\\AI-playground\\PDFReader\\qa\\evidence\\xfa-prefreeze-4399\\saved-copies\\xfa-hybrid-filled.pdf",
+      "savedBytes": 22691,
+      "savedSha256": "8763b079bc04b2bdd8ab42111ff3def77e3873d66ef4789488074849106171dc",
+      "activeDatasets": {
+        "offsetStreamOffset": 21959,
+        "offsetEncoding": "flate",
+        "offsetLength": 394,
+        "catalogLength": 394,
+        "catalogMatchesOffset": true,
+        "catalogError": null
+      },
+      "templateUnchanged": true,
+      "changedNodes": [
+        {
+          "path": "/xfa:datasets[0]/form1[0]/fullName[0]",
+          "kind": "text",
+          "before": "Ada Lovelace",
+          "after": "Hybrid Kit Edit"
+        }
+      ],
+      "rawAcroFormVValues": [
+        "Grace Hopper",
+        "3",
+        "2026-12-31",
+        "REF-777",
+        "Initial XFA note",
+        "United Kingdom",
+        "Normal",
+        "Hybrid Kit Edit"
+      ],
+      "expectedEditInRawV": true,
+      "datasetsAfter": "<xfa:datasets xmlns:xfa=\"http://www.xfa.org/schema/xfa-data/1.0/\"><form1><fullName>Hybrid Kit Edit</fullName><quantity>3</quantity><startDate>2026-12-31</startDate><subscribe>1</subscribe><contactMethod>Phone</contactMethod><country>Canada</country><referenceCode>REF-777</referenceCode><notes>Initial XFA note</notes><priority>Normal</priority><newsletter>1</newsletter></form1></xfa:datasets>",
+      "datasetsContainsExpectedEdit": true
+    },
+    {
+      "label": "samples/hybrid-test.pdf",
+      "sourcePath": "E:\\AI-playground\\PDFReader\\qa\\fixtures\\samples\\hybrid-test.pdf",
+      "sourceSha256": "e9f3d716ee0b2713f3ae62f04e8d04d968c4d964eb3011bc58319961631979d2",
+      "savedPath": "E:\\AI-playground\\PDFReader\\qa\\evidence\\xfa-prefreeze-4399\\saved-copies\\hybrid-test-filled.pdf",
+      "savedBytes": 21737,
+      "savedSha256": "138f533e84cf2eae9d73fefbf6fd07c2914fa3d07ad52d63d56bbff00c105c0f",
+      "activeDatasets": {
+        "offsetStreamOffset": 21094,
+        "offsetEncoding": "raw",
+        "offsetLength": 166,
+        "catalogLength": 166,
+        "catalogMatchesOffset": true,
+        "catalogError": null
+      },
+      "templateUnchanged": true,
+      "changedNodes": [
+        {
+          "path": "/xfa:datasets[0]/form1[0]/fullName[0]",
+          "kind": "text",
+          "before": "XFA-ONLY-NAME",
+          "after": "HYBRID EDIT"
+        }
+      ],
+      "rawAcroFormVValues": [
+        "Ada Lovelace",
+        "United Kingdom",
+        "Mathematics",
+        "REF-000",
+        "HYBRID EDIT"
+      ],
+      "expectedEditInRawV": true,
+      "datasetsAfter": "<xfa:datasets xmlns:xfa=\"http://www.xfa.org/schema/xfa-data/1.0/\"><form1><fullName>HYBRID EDIT</fullName><referenceCode>XFA-REF</referenceCode></form1></xfa:datasets>",
+      "datasetsContainsExpectedEdit": true
+    }
+  ]
+}

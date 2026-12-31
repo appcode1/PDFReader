@@ -1,0 +1,78 @@
+﻿# Frozen candidate QA run evidence
+# Date: 2026-12-30 (local)
+# Served URL: http://127.0.0.1:4173/
+# Command (from qa/, PowerShell): $env:APP_URL='http://127.0.0.1:4173/'; npm test
+# Served/dist hashes before and after run (identical):
+#   index.html 4ad313c90d73de1e54ba4c38330e4c917d58f45511363811208ca376075fdc39
+#   assets/index-Cg9uQuRJ.js adabbb1ce06c4599d00e963aa4c9bba8c56a4be0637b5351630ece8e70bfa16b
+#   assets/index-DIqs4lKe.css 5f6eeb38698e7e0a1b2264ca79978e1b379a46307a359c800950d13ab12ac6c5
+#   assets/pdf.worker.min-yatZIOMy.mjs 1baa1844c89c80a5b2797c916e75ab29254be46d8e9cb53cb6364d7aad84be36
+# Result: 15 passed (22.5s), 0 failed, 0 skipped
+
+
+
+> pdfreader-qa@0.1.0 test
+> node fixtures/generate.js && playwright test --config tests/playwright.config.js
+
+[qa fixtures] wrote fixtures\generated\qa-form-fixture.pdf (sha256 a99c6654a9612dc400dd75814a3b32742416e51d690c2e057a099f1971ea4e14)
+[qa fixtures] wrote fixtures\generated\invalid-text.pdf (sha256 acd2f9f75c98544111cf92d65678e004ba19554889a6c4f44d3b38fc286fb39c)
+[qa fixtures] wrote fixtures\generated\scripted-calculations.pdf (sha256 7d1e67edde37cb09aa5913ddbc51bc44d9bd8dc8fda54128438a39d0e0c283a3)
+[qa fixtures] wrote fixtures\generated\scripted-validation.pdf (sha256 86e0b9c6767f7c7926d98d72daa3c8e42ba243cf939cb3d46c65a073551e2240)
+[qa fixtures] wrote fixtures\generated\scripted-forbidden.pdf (sha256 91e489a42b5ffaece91efd28ea30d8ed54bb87a0d6201b99a26f6d372fb6976a)
+[qa fixtures] wrote fixtures\generated\scripted-timeout.pdf (sha256 d9a302ed4d7e2a22fc36543cb690f78414761ba193eeef57bb2aede5793b03e2)
+[qa fixtures] wrote fixtures\generated\scripted-errors.pdf (sha256 8d00a1086d02d369944e2452b4fb3c50ec34262e7c4bbfda25a40823a81ca73e)
+[qa fixtures] wrote fixtures\generated\expected.json
+
+Running 15 tests using 8 workers
+
+node.exe : (node:24348) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Users\xbq\AppData\Roaming\np ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ((node:24348) Wa... env being set.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:14032) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:22516) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:30292) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:36832) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:17024) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:23588) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:18436) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  3 tests\05-invalid-file.spec.js:18:3 ΓÇ║ Invalid file handling ΓÇ║ rejects plain text renamed to .pdf with a clear error, then opens a valid fixture without restarting (7.3s)
+  ok  6 tests\05-invalid-file.spec.js:47:3 ΓÇ║ Invalid file handling ΓÇ║ clears the previous document so no stale pages or fields remain after an invalid selection (7.5s)
+  ok  5 tests\01-multipage-render.spec.js:89:3 ΓÇ║ Multipage rendering and navigation ΓÇ║ supports direct page entry and rejects 0, nonnumeric and count-plus-one without moving (7.6s)
+  ok  2 tests\01-multipage-render.spec.js:16:3 ΓÇ║ Multipage rendering and navigation ΓÇ║ renders every page of the multipage fixture with matching count, fields and content (8.3s)
+  ok  4 tests\03-fill-all-fields.spec.js:21:3 ΓÇ║ Filling all five field types ΓÇ║ edits text, checkbox, radio, dropdown and list, keeping state across pages and zoom redraws (9.6s)
+  ok  8 tests\07-scripted-validation.spec.js:128:3 ΓÇ║ Scripted PDFs - keystroke validation and event.rc rejection ΓÇ║ blocks saving while a rejected value stays in the field, surfaces error-message, and saves after correction (3.9s)
+  ok  1 tests\02-zoom.spec.js:20:3 ΓÇ║ Zoom in and out ΓÇ║ zooms in twice and out twice, keeping current page, edits and widget alignment (12.3s)
+  ok  7 tests\07-scripted-validation.spec.js:14:3 ΓÇ║ Scripted PDFs - keystroke validation and event.rc rejection ΓÇ║ blocks invalid required, number/range, date, ZIP, phone and email values while keeping bad input editable and preserved (4.4s)
+  ok 11 tests\08-scripted-forbidden.spec.js:15:3 ΓÇ║ Scripted PDFs - forbidden APIs ΓÇ║ blocks fetch, document/DOM and eval with clear warnings while fields stay editable and no side effects occur (5.1s)
+  ok 12 tests\09-scripted-timeout.spec.js:15:3 ΓÇ║ Scripted PDFs - interpreter timeout ΓÇ║ interrupts an infinite loop with a timeout warning and keeps the app responsive (2.9s)
+  ok 13 tests\10-scripted-error-recovery.spec.js:13:3 ΓÇ║ Scripted PDFs - script failure and recovery ΓÇ║ surfaces a thrown handler/document-function error clearly, then accepts and applies a corrected value (3.2s)
+  ok 10 tests\06-scripted-calculations.spec.js:23:3 ΓÇ║ Scripted PDFs - calculations, formatting, alerts and reset ΓÇ║ recalculates AFSimple_Calculate on change and formats number, date and custom display values (5.8s)
+  ok 14 tests\06-scripted-calculations.spec.js:69:3 ΓÇ║ Scripted PDFs - calculations, formatting, alerts and reset ΓÇ║ uses app.alert and event.rc rejection for a custom handler, and assigns a normalized value on success (2.6s)
+  ok  9 tests\04-save-reopen-roundtrip.spec.js:30:3 ΓÇ║ Save copy, persistence and source integrity ΓÇ║ saves an editable copy via the Save flow, preserves source bytes, and reopens with values and appearances (9.6s)
+  ok 15 tests\06-scripted-calculations.spec.js:93:3 ΓÇ║ Scripted PDFs - calculations, formatting, alerts and reset ΓÇ║ recalculates before save and persists raw /V values and formatted display appearances across save and reopen (4.9s)
+
+  15 passed (22.5s)
+
+# Served hash probe before run:
+served index.html sha256 4ad313c90d73de1e54ba4c38330e4c917d58f45511363811208ca376075fdc39 bytes 13828
+assets/index-Cg9uQuRJ.js status 200 bytes 972736 sha256 adabbb1ce06c4599d00e963aa4c9bba8c56a4be0637b5351630ece8e70bfa16b
+assets/index-DIqs4lKe.css status 200 bytes 130160 sha256 5f6eeb38698e7e0a1b2264ca79978e1b379a46307a359c800950d13ab12ac6c5
+assets/pdf.worker.min-yatZIOMy.mjs status 200 bytes 1375838 sha256 1baa1844c89c80a5b2797c916e75ab29254be46d8e9cb53cb6364d7aad84be36
+
+# Served hash probe after run:
+served index.html sha256 4ad313c90d73de1e54ba4c38330e4c917d58f45511363811208ca376075fdc39 bytes 13828
+assets/index-Cg9uQuRJ.js status 200 bytes 972736 sha256 adabbb1ce06c4599d00e963aa4c9bba8c56a4be0637b5351630ece8e70bfa16b
+assets/index-DIqs4lKe.css status 200 bytes 130160 sha256 5f6eeb38698e7e0a1b2264ca79978e1b379a46307a359c800950d13ab12ac6c5
+assets/pdf.worker.min-yatZIOMy.mjs status 200 bytes 1375838 sha256 1baa1844c89c80a5b2797c916e75ab29254be46d8e9cb53cb6364d7aad84be36

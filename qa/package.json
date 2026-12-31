@@ -1,0 +1,21 @@
+{
+  "name": "pdfreader-qa",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Independent QA fixtures and Playwright browser tests for the offline PDF reader and form filler.",
+  "type": "module",
+  "scripts": {
+    "fixtures": "node fixtures/generate.js",
+    "test:list": "playwright test --config tests/playwright.config.js --list",
+    "test": "node fixtures/generate.js && playwright test --config tests/playwright.config.js"
+  },
+  "dependencies": {
+    "pdf-lib": "^1.17.1"
+  },
+  "optionalDependencies": {
+    "pdfjs-dist": "^4.10.38"
+  },
+  "devDependencies": {
+    "playwright": "^1.66.1"
+  }
+}

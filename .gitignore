@@ -1,0 +1,18 @@
+# Dependencies and build output
+node_modules/
+dist/
+
+# QA output (generated fixtures, Playwright artifacts)
+qa/test-results/
+qa/playwright-report/
+qa/fixtures/generated/
+
+# Filled / printed / edited PDF outputs — may contain personal data
+pdf-files/*-filled*.pdf
+pdf-files/*-printed*.pdf
+pdf-files/*-edited.pdf
+
+# Logs and OS cruft
+*.log
+Thumbs.db
+.DS_Store

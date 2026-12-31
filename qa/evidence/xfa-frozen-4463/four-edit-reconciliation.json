@@ -1,0 +1,114 @@
+{
+  "source": {
+    "file": "xfa_filled_unsigned.pdf",
+    "bytes": 2524897,
+    "sha256": "69cc598eee241cc27527be01801828960ec34d10bd20a8b6e5ce9136e8fe2677"
+  },
+  "savedCopy": {
+    "file": "E:\\AI-playground\\PDFReader\\qa\\test-results\\12-xfa-XFA-support-dynamic-dfe0f-h-reconciliation-and-reopen\\xfa-downloads\\xfa_filled_unsigned-filled.pdf",
+    "bytes": 2524882,
+    "sha256": "5b86fb4393837958a906924bb31d81ba4040f390956c6a97a1311807b9220962"
+  },
+  "activeDatasets": {
+    "catalogMatchesOffset": true,
+    "offsetStreamOffset": 1954057,
+    "offsetEncoding": "raw",
+    "offsetLength": 481462,
+    "catalogLength": 481462
+  },
+  "templateUnchanged": true,
+  "lovFileByteEqual": true,
+  "rawPrefixByteIdentical": true,
+  "rawSuffixByteIdentical": true,
+  "whitespaceExactPreserved": true,
+  "diffChanges": [
+    {
+      "path": "/xfa:datasets[0]/xfa:data[1]/form1[0]/Part1[0]/SponsorDetails[1]/genDetails[1]/q2[1]/LangPref[0]",
+      "kind": "text",
+      "before": "01",
+      "after": "02"
+    },
+    {
+      "path": "/xfa:datasets[0]/xfa:data[1]/form1[0]/Part1[0]/SponsorDetails[1]/genDetails[1]/q4[3]/PAFamilyName[0]",
+      "kind": "text",
+      "before": "Euler",
+      "after": "TESTFAMILY"
+    },
+    {
+      "path": "/xfa:datasets[0]/xfa:data[1]/form1[0]/Part1[0]/SponsorDetails[1]/genDetails[1]/PADOB[4]/DOBYear[2]",
+      "kind": "text",
+      "before": "1707",
+      "after": "1789"
+    },
+    {
+      "path": "/xfa:datasets[0]/xfa:data[1]/form1[0]/Part1[0]/SponsorDetails[1]/q7New[7]/UCI[0]",
+      "kind": "text",
+      "before": "123456789",
+      "after": "987654321"
+    }
+  ],
+  "edits": [
+    {
+      "field": "PAFamilyName",
+      "control": "Family Name",
+      "xmlPath": "/xfa:datasets[0]/xfa:data[1]/form1[0]/Part1[0]/SponsorDetails[1]/genDetails[1]/q4[3]/PAFamilyName[0]",
+      "original": "Euler",
+      "saved": "TESTFAMILY",
+      "reopenedBrowser": "TESTFAMILY",
+      "reopenedPdfjs": "TESTFAMILY"
+    },
+    {
+      "field": "UCI",
+      "control": "UCI/Client Id",
+      "xmlPath": "/xfa:datasets[0]/xfa:data[1]/form1[0]/Part1[0]/SponsorDetails[1]/q7New[7]/UCI[0]",
+      "original": "123456789",
+      "saved": "987654321",
+      "reopenedBrowser": "987654321",
+      "reopenedPdfjs": "987654321"
+    },
+    {
+      "field": "LangPref",
+      "control": "Language Preference",
+      "xmlPath": "/xfa:datasets[0]/xfa:data[1]/form1[0]/Part1[0]/SponsorDetails[1]/genDetails[1]/q2[1]/LangPref[0]",
+      "original": "01",
+      "saved": "02",
+      "reopenedBrowser": "02",
+      "reopenedPdfjs": "02"
+    },
+    {
+      "field": "DOBYear (sponsor)",
+      "control": "Person you are sponsoring Date of Birth Year",
+      "xmlPath": "/xfa:datasets[0]/xfa:data[1]/form1[0]/Part1[0]/SponsorDetails[1]/genDetails[1]/PADOB[4]/DOBYear[2]",
+      "original": "1707",
+      "saved": "1789",
+      "reopenedBrowser": "1789",
+      "reopenedPdfjs": "1789"
+    },
+    {
+      "field": "DOBYear (applicant, must remain unchanged)",
+      "control": "Question 4 Date of Birth Year",
+      "xmlPath": "/xfa:datasets[0]/xfa:data[1]/form1[0]/Part1[0]/SponsorDetails[1]/q3-4-5[5]/dob[1]/DOBYear[2]",
+      "original": "1777",
+      "saved": "1777",
+      "reopenedBrowser": "1777",
+      "reopenedPdfjs": "1777"
+    }
+  ],
+  "givenName": {
+    "xmlPath": "/xfa:datasets[0]/xfa:data[1]/form1[0]/Part1[0]/SponsorDetails[1]/q8New[9]/c[1]/GivenName[1]",
+    "original": "Johanna Elisabeth Rosina ",
+    "saved": "Johanna Elisabeth Rosina "
+  },
+  "nodeEnableXfaReload": {
+    "pageCount": 7,
+    "errors": [],
+    "fontWarnings": [
+      "Warning: XFA - Cannot find the font: Courier New",
+      "Warning: Font \"PdfJS-Fallback-Regular\" is not available -- attempting to fallback to a default font.",
+      "Warning: Font \"PdfJS-Fallback-Bold\" is not available -- attempting to fallback to a default font.",
+      "Warning: Font \"PdfJS-Fallback-Italic\" is not available -- attempting to fallback to a default font.",
+      "Warning: Font \"PdfJS-Fallback-BoldItalic\" is not available -- attempting to fallback to a default font."
+    ],
+    "nonFontWarnings": []
+  }
+}
