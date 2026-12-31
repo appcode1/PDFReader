@@ -973,6 +973,22 @@ body {
   background: #ffffff;
 }
 
+/* A14 wheel-triggered page turn: the incoming page fades in smoothly.
+   The smooth scroll back to the top of the new page is driven from main.js
+   (resetViewerScroll) and is skipped for reduced motion as well. */
+.viewer.wheel-turn .pdf-page {
+  animation: page-turn-in 0.16s ease-out;
+}
+
+@keyframes page-turn-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 /* Keep native PDF form widgets comfortably focusable. */
 .viewer .annotationLayer :is(input, select, textarea):focus-visible {
   outline: 2px solid var(--focus);
@@ -1350,6 +1366,11 @@ body {
     animation: none;
     border-top-color: var(--accent);
     opacity: 0.8;
+  }
+
+  /* A14: a wheel page turn is instant — no animated page transition. */
+  .viewer.wheel-turn .pdf-page {
+    animation: none;
   }
 }
 

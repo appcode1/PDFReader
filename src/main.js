@@ -1208,7 +1208,7 @@ async function goToPage(raw, options = {}) {
 
   const enginePage = Number(session.currentPage);
   state.page = Number.isInteger(enginePage) && enginePage >= 1 && enginePage <= state.pageCount ? enginePage : target;
-  viewerRegion.scrollTop = 0;
+  resetViewerScroll();
   pageInput.value = String(state.page);
   recordFieldPages(state.page);
   renderBlockingError();
@@ -1225,6 +1225,225 @@ function stepPage(delta) {
   const target = clamp(state.page + delta, 1, state.pageCount);
   if (target === state.page) return;
   goToPage(String(target), { fromUser: false });
+}
+
+/* ---------- Wheel / trackpad page navigation (Acrobat-style, A14) ----------
+ *
+ * One deliberate gesture turns at most one page. Wheel deltas are normalised
+ * (line/page deltaModes converted to pixels) and accumulated; a turn fires only
+ * when the accumulated magnitude reaches WHEEL_TURN_THRESHOLD, so incidental
+ * small deltas never turn, and only at the top/bottom edge of the current page
+ * (mid-page wheels keep their native scrolling when the page is zoomed taller
+ * than the viewer).
+ *
+ * Momentum tail vs. deliberate reversal (A14 addendum):
+ *  - Each completed turn locks its own direction (lockDir) plus the direction
+ *    of the turn before it (prevLockDir) until WHEEL_GESTURE_GAP_MS of wheel
+ *    silence ends the gesture. A trackpad's decaying momentum tail keeps the
+ *    sign of the gesture that produced the turn and never reverses sign, so
+ *    same-sign events are discarded outright — including events that arrive
+ *    after the in-flight goToPage() has already rendered.
+ *  - An opposite-sign run cannot be momentum: it accumulates separately and
+ *    fires exactly one reversal turn the moment the in-flight turn resolves
+ *    (scheduleWheelFlush runs it after render), then locks both directions so
+ *    neither the original tail nor the reversal's own tail can double-step.
+ *  - Turns are serialised through one in-flight goToPage() (wheelNav.turning);
+ *    completion is the awaited goToPage() resolution, never the engine's
+ *    conditional onChange. goToPage() itself owns the pending-edit capture,
+ *    page-number input update and accessibility announcement.
+ */
+
+const WHEEL_GESTURE_GAP_MS = 150; // wheel silence that ends the current gesture
+const WHEEL_TURN_THRESHOLD = 40; // normalised deltaY units needed for one turn
+const WHEEL_LINE_UNITS = 16; // deltaMode 1 (lines) → pixels
+const WHEEL_FLUSH_DELAY_MS = 60; // post-render check for a pending reversal
+const WHEEL_EDGE_SLACK_PX = 1; // sub-pixel slack for the top/bottom edge test
+const WHEEL_MOTION_MS = 450; // keep the page-fade class past the animation
+
+const wheelNav = {
+  lastTime: 0, // timestamp of the last handled wheel event
+  accum: 0, // signed delta units accumulated toward the next turn
+  lockDir: 0, // direction of the most recent turn (+1 down / -1 up)
+  prevLockDir: 0, // direction of the turn before it (residual-tail guard)
+  page: null, // state.page as last seen here (detects external page changes)
+  expectedPage: null, // target of the in-flight wheel turn
+  turning: false, // a wheel-initiated goToPage() is in flight
+  motion: false, // wheel transition in progress (smooth scroll + page fade)
+  flushTimer: 0,
+  motionTimer: 0,
+};
+
+function prefersReducedMotion() {
+  return typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+/** Reset the scroll after a page change; smooth only for wheel turns (A14). */
+function resetViewerScroll() {
+  const behavior = wheelNav.motion && !prefersReducedMotion() ? 'smooth' : 'auto';
+  try {
+    viewerRegion.scrollTo({ top: 0, behavior });
+  } catch {
+    viewerRegion.scrollTop = 0;
+  }
+}
+
+/** Busy/locked state shared with the rest of the UI, plus our own in-flight turn. */
+function wheelTurnBusy() {
+  return state.rendering || state.opening || state.saving || state.printing || wheelNav.turning;
+}
+
+function wheelAtEdge(dir) {
+  if (dir > 0) {
+    return viewerRegion.scrollHeight - viewerRegion.clientHeight - viewerRegion.scrollTop <= WHEEL_EDGE_SLACK_PX;
+  }
+  return viewerRegion.scrollTop <= WHEEL_EDGE_SLACK_PX;
+}
+
+/** Controls that scroll themselves keep their native wheel behaviour (A14). */
+function wheelOverScrollingControl(target) {
+  if (!(target instanceof Element)) return false;
+  return Boolean(target.closest('textarea, select, [role="listbox"], #pageInput, .page-input'));
+}
+
+function wheelDeltaUnits(event) {
+  let units = event.deltaY;
+  if (event.deltaMode === 1) units *= WHEEL_LINE_UNITS;
+  else if (event.deltaMode === 2) units *= Math.max(1, viewerRegion.clientHeight);
+  return units;
+}
+
+function clearWheelMotion() {
+  window.clearTimeout(wheelNav.motionTimer);
+  wheelNav.motionTimer = 0;
+  viewer.classList.remove('wheel-turn');
+}
+
+function resetWheelNav(page = state.page) {
+  window.clearTimeout(wheelNav.flushTimer);
+  wheelNav.flushTimer = 0;
+  wheelNav.lastTime = 0;
+  wheelNav.accum = 0;
+  wheelNav.lockDir = 0;
+  wheelNav.prevLockDir = 0;
+  wheelNav.page = page;
+  wheelNav.expectedPage = null;
+}
+
+/** A turn consumes its gesture: lock its direction (and the previous one). */
+function lockWheelTurn(dir) {
+  wheelNav.prevLockDir = wheelNav.lockDir;
+  wheelNav.lockDir = dir;
+  wheelNav.accum = 0;
+}
+
+/** Run an accumulated, not-yet-fired turn once the busy state clears. */
+function scheduleWheelFlush() {
+  if (wheelNav.flushTimer || wheelNav.accum === 0) return;
+  wheelNav.flushTimer = window.setTimeout(() => {
+    wheelNav.flushTimer = 0;
+    if (!isReady()) return;
+    if (wheelTurnBusy()) {
+      scheduleWheelFlush();
+      return;
+    }
+    attemptWheelTurn();
+  }, WHEEL_FLUSH_DELAY_MS);
+}
+
+function attemptWheelTurn() {
+  if (!isReady() || wheelTurnBusy()) return;
+  const units = wheelNav.accum;
+  if (Math.abs(units) < WHEEL_TURN_THRESHOLD) return;
+  const dir = units > 0 ? 1 : -1;
+  if (wheelNav.lockDir !== 0 && (dir === wheelNav.lockDir || dir === wheelNav.prevLockDir)) {
+    // Momentum tail of an open gesture can never start a turn.
+    wheelNav.accum = 0;
+    return;
+  }
+  if (!wheelAtEdge(dir)) return; // zoomed: keep scrolling inside the page first
+  const target = state.page + dir;
+  if (target < 1 || target > state.pageCount) {
+    // First/last page: consume the gesture and turn nothing (no-op).
+    lockWheelTurn(dir);
+    return;
+  }
+  startWheelTurn(target, dir);
+}
+
+async function startWheelTurn(target, dir) {
+  wheelNav.turning = true;
+  lockWheelTurn(dir);
+  wheelNav.expectedPage = target;
+  wheelNav.motion = true;
+  window.clearTimeout(wheelNav.motionTimer);
+  wheelNav.motionTimer = 0;
+  viewer.classList.add('wheel-turn');
+  try {
+    // Same flow as the Previous/Next buttons: the pending edit is captured,
+    // the page-number input and the assistive announcement stay in sync.
+    await goToPage(String(target), { fromUser: false });
+  } catch {
+    /* goToPage reports its own errors; never leave the wheel turn stuck */
+  } finally {
+    wheelNav.turning = false;
+    wheelNav.motion = false;
+    wheelNav.page = state.page;
+    wheelNav.expectedPage = null;
+    window.clearTimeout(wheelNav.motionTimer);
+    wheelNav.motionTimer = window.setTimeout(clearWheelMotion, WHEEL_MOTION_MS);
+    // An opposite-direction reversal accumulated while this turn rendered
+    // fires now that the turn has completed (honoured exactly once).
+    scheduleWheelFlush();
+  }
+}
+
+function onViewerWheel(event) {
+  if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
+  if (!Number.isFinite(event.deltaY) || event.deltaY === 0) return;
+  if (!isReady() || state.opening || state.saving || state.printing) return;
+  // Modal dialogs (save name / discard) own the wheel while they are open.
+  if (saveNameDialog.open || unsavedDialog.open) return;
+  if (wheelOverScrollingControl(event.target)) return;
+
+  const dir = event.deltaY > 0 ? 1 : -1;
+  const atEdge = wheelAtEdge(dir);
+  // At the edge the viewer has nothing left to scroll: keep the gesture from
+  // chaining anywhere else. Mid-page wheels keep their native scrolling.
+  if (atEdge) event.preventDefault();
+
+  const now = performance.now();
+  const freshGesture = wheelNav.lastTime === 0 || now - wheelNav.lastTime > WHEEL_GESTURE_GAP_MS;
+  wheelNav.lastTime = now;
+
+  // A page change from the buttons, keys or page entry ends the old gesture.
+  if (wheelNav.page === null) {
+    wheelNav.page = state.page;
+  } else if (state.page !== wheelNav.page) {
+    if (state.page === wheelNav.expectedPage) wheelNav.page = state.page;
+    else resetWheelNav(state.page);
+  }
+
+  if (freshGesture) {
+    wheelNav.accum = 0;
+    wheelNav.lockDir = 0;
+    wheelNav.prevLockDir = 0;
+  }
+
+  // Momentum tail: same sign as an open gesture's turns — discard entirely,
+  // even when it keeps arriving after the page change has rendered.
+  if (wheelNav.lockDir !== 0 && (dir === wheelNav.lockDir || dir === wheelNav.prevLockDir)) return;
+
+  // A clear direction change starts a fresh deliberate accumulation.
+  if (wheelNav.accum !== 0 && Math.sign(wheelNav.accum) !== dir) wheelNav.accum = 0;
+  wheelNav.accum += wheelDeltaUnits(event);
+
+  if (Math.abs(wheelNav.accum) < WHEEL_TURN_THRESHOLD) return;
+  if (wheelTurnBusy()) {
+    // Keep the accumulation; the flush runs it the moment the turn completes.
+    scheduleWheelFlush();
+    return;
+  }
+  attemptWheelTurn();
 }
 
 /* ---------- Save copy ---------- */
@@ -1694,6 +1913,8 @@ function resetToEmptyDocument() {
   state.baseSize = null;
   state.dirty = false;
   state.rendering = false;
+  resetWheelNav(1);
+  clearWheelMotion();
   resetFeedback();
 
   if (oldSession) {
@@ -2013,6 +2234,10 @@ const onWidgetEdit = (event) => {
 };
 viewer.addEventListener('input', onWidgetEdit);
 viewer.addEventListener('change', onWidgetEdit);
+
+// Acrobat-style wheel/trackpad page navigation (A14). Non-passive so the
+// handler can stop native scrolling once the current page edge is reached.
+viewerRegion.addEventListener('wheel', onViewerWheel, { passive: false });
 
 window.addEventListener('beforeunload', (event) => {
   if (!state.dirty) return undefined;
